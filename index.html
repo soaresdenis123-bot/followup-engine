@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIONIX — Follow-up Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060d18; --surface:#091422; --surface2:#0c1a2e;
+  --border:#0f2540; --border2:#163356;
+  --accent:#0ea5e9; --accent2:#38bdf8; --accent3:#7dd3fc;
+  --accent-glow:rgba(14,165,233,0.18);
+  --text:#deeaf8; --muted:#3d6080; --muted2:#6a90b0;
+  --success:#34d399; --warning:#fbbf24; --danger:#f87171; --purple:#a78bfa;
+  --grad:linear-gradient(135deg,#0ea5e9 0%,#0066cc 100%);
+  --grad2:linear-gradient(135deg,#38bdf8 0%,#0ea5e9 100%);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;
+  background-image:radial-gradient(ellipse 70% 45% at 50% -8%,rgba(14,165,233,0.09) 0%,transparent 70%);}
+
+.header{border-bottom:1px solid var(--border);padding:0 32px;height:62px;display:flex;align-items:center;justify-content:space-between;
+  background:rgba(6,13,24,.97);position:sticky;top:0;z-index:200;backdrop-filter:blur(16px);}
+.header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.3;}
+.logo-block{display:flex;align-items:center;gap:12px;}
+.logo-icon{width:32px;height:32px;}
+.logo-icon svg{width:100%;height:100%;}
+.logo-text{display:flex;flex-direction:column;line-height:1;}
+.logo-name{font-family:'Exo 2',sans-serif;font-weight:900;font-size:17px;letter-spacing:3px;color:#fff;}
+.logo-sub{font-family:'Exo 2',sans-serif;font-size:8px;font-weight:600;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-top:2px;}
+.badge{background:var(--grad);color:#fff;font-size:10px;font-weight:700;padding:5px 14px;border-radius:20px;letter-spacing:2px;text-transform:uppercase;font-family:'Exo 2',sans-serif;box-shadow:0 0 14px rgba(14,165,233,.25);}
+
+.wrap{max-width:1180px;margin:0 auto;padding:30px 32px 60px;}
+.intro{margin-bottom:26px;}
+.intro h1{font-family:'Exo 2',sans-serif;font-size:28px;font-weight:800;margin-bottom:6px;}
+.intro h1 span{background:var(--grad2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.intro p{color:var(--muted2);font-size:13px;max-width:640px;line-height:1.6;}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;position:relative;overflow:hidden;}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--grad);opacity:.6;}
+.panel-title{font-family:'Exo 2',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.panel-title::before{content:'';width:3px;height:13px;background:var(--grad);border-radius:2px;}
+
+.field{margin-bottom:15px;}
+.field label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted2);display:block;margin-bottom:7px;font-family:'Exo 2',sans-serif;}
+.field input,.field select,.field textarea{width:100%;background:var(--bg);border:1px solid var(--border2);color:var(--text);padding:11px 13px;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);}
+.field select{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236a90b0' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;}
+.field select option{background:#060d18;}
+.field textarea{resize:vertical;min-height:200px;line-height:1.6;}
+.field textarea::placeholder{color:var(--muted);}
+.field-hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.4;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+.seg{display:flex;flex-wrap:wrap;gap:6px;}
+.seg-opt{flex:1;min-width:calc(50% - 3px);background:var(--bg);border:1px solid var(--border2);color:var(--muted2);padding:9px 8px;border-radius:9px;font-size:11px;cursor:pointer;transition:all .15s;text-align:center;user-select:none;font-weight:500;line-height:1.3;}
+.seg-opt:hover{border-color:rgba(14,165,233,.3);color:var(--text);}
+.seg-opt.active{background:rgba(14,165,233,.12);border-color:rgba(14,165,233,.35);color:var(--accent2);font-weight:600;}
+.seg-opt small{display:block;font-size:9px;opacity:.7;margin-top:2px;font-weight:400;}
+
+.gen-btn{width:100%;background:var(--grad);color:#fff;border:none;padding:14px;border-radius:11px;font-family:'Exo 2',sans-serif;font-weight:700;font-size:13px;letter-spacing:1.5px;cursor:pointer;transition:all .2s;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 18px rgba(14,165,233,.28);margin-top:6px;}
+.gen-btn:hover{opacity:.92;transform:translateY(-1px);box-shadow:0 8px 26px rgba(14,165,233,.36);}
+.gen-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;}
+
+.out-empty{text-align:center;padding:50px 20px;color:var(--muted);}
+.out-empty .ico{font-size:38px;margin-bottom:12px;opacity:.5;}
+.out-empty h3{font-family:'Exo 2',sans-serif;font-size:17px;color:var(--muted2);margin-bottom:6px;}
+.out-empty p{font-size:12px;line-height:1.5;}
+
+.loading{display:none;align-items:center;gap:12px;padding:16px;background:rgba(14,165,233,.05);border:1px solid rgba(14,165,233,.14);border-radius:11px;}
+.loading.on{display:flex;}
+.spinner{width:18px;height:18px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-txt{font-size:12px;color:var(--muted2);}
+
+.result{display:none;}
+.result.on{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.diag{background:var(--bg);border:1px solid var(--border2);border-radius:12px;padding:16px;margin-bottom:18px;}
+.diag-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;flex-wrap:wrap;gap:8px;}
+.diag-label{font-family:'Exo 2',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);}
+.temp-chip{font-size:10px;font-weight:700;padding:4px 11px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px;}
+.temp-quente{background:rgba(249,115,22,.12);color:#fb923c;border:1px solid rgba(249,115,22,.25);}
+.temp-morno{background:rgba(251,191,36,.12);color:var(--warning);border:1px solid rgba(251,191,36,.25);}
+.temp-frio{background:rgba(96,165,250,.12);color:#60a5fa;border:1px solid rgba(96,165,250,.25);}
+.diag-rows{display:flex;flex-direction:column;gap:9px;}
+.diag-row{display:grid;grid-template-columns:96px 1fr;gap:10px;font-size:12px;align-items:start;}
+.diag-row .k{color:var(--muted);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.8px;padding-top:1px;}
+.diag-row .v{color:var(--text);line-height:1.5;}
+.diag-row .v.stage{color:var(--accent2);font-weight:600;}
+
+.variants-label{font-family:'Exo 2',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);margin-bottom:11px;}
+.variant{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:15px 16px;margin-bottom:12px;position:relative;}
+.variant-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap;}
+.variant-tag{font-size:10px;font-weight:700;letter-spacing:.5px;padding:3px 10px;border-radius:20px;text-transform:uppercase;background:rgba(14,165,233,.1);color:var(--accent2);border:1px solid rgba(14,165,233,.2);}
+.variant-btns{display:flex;gap:6px;}
+.mini-btn{background:var(--bg);border:1px solid var(--border2);color:var(--muted2);padding:5px 11px;border-radius:7px;font-size:11px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;font-family:'Inter',sans-serif;}
+.mini-btn:hover{border-color:var(--accent);color:var(--accent);}
+.mini-btn.wa:hover{border-color:var(--success);color:var(--success);}
+.variant-body{font-size:13px;line-height:1.65;color:var(--text);white-space:pre-wrap;}
+.variant-why{margin-top:11px;padding-top:11px;border-top:1px solid var(--border);font-size:11px;color:var(--muted2);font-style:italic;line-height:1.5;}
+.variant-why::before{content:'🎯 ';font-style:normal;}
+
+.err{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.22);color:var(--danger);padding:13px 15px;border-radius:10px;font-size:12px;line-height:1.5;display:none;}
+.err.on{display:block;}
+
+.foot-note{font-size:11px;color:var(--muted);text-align:center;margin-top:30px;line-height:1.5;}
+
+@media(max-width:860px){
+  .grid{grid-template-columns:1fr;}
+  .wrap{padding:24px 18px 50px;}
+  .header{padding:0 18px;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-block">
+    <div class="logo-icon">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#38bdf8"/><stop offset="100%" style="stop-color:#0066cc"/></linearGradient></defs>
+        <circle cx="50" cy="44" r="34" fill="none" stroke="url(#lg)" stroke-width="6"/>
+        <path d="M50 18 L68 62 L50 54 L32 62 Z" fill="url(#lg)"/>
+        <path d="M26 68 Q50 80 74 68" fill="none" stroke="url(#lg)" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <div class="logo-name">AIONIX</div>
+      <div class="logo-sub">Accelerator</div>
+    </div>
+  </div>
+  <div class="badge">Follow-up Engine</div>
+</div>
+
+<div class="wrap">
+  <div class="intro">
+    <h1>Leads na <span>Trave.</span></h1>
+    <p>Cole as últimas mensagens da conversa de WhatsApp. A ferramenta lê onde o lead travou, identifica a objeção real e a temperatura, e gera um follow-up personalizado dentro da Metodologia AIONIX — não um texto genérico.</p>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-title">Contexto da Conversa</div>
+
+      <div class="field">
+        <label>Conversa do WhatsApp</label>
+        <textarea id="convo" placeholder="Cole aqui as últimas mensagens. Indique quem falou o quê, ex:
+
+Eu: Oi João, conseguiu ver a proposta que te mandei?
+Lead: Vi sim, mas tá meio apertado esse mês
+Eu: Entendo. Posso te mostrar como recupera isso rápido?
+Lead: (visto, sem resposta há 4 dias)"></textarea>
+        <div class="field-hint">Não precisa ser perfeito. Pode colar o print transcrito ou só descrever o que rolou.</div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Nome / Negócio</label>
+          <input id="leadName" type="text" placeholder="Ex: João — Smile Dental">
+        </div>
+        <div class="field">
+          <label>Nicho (opcional)</label>
+          <input id="niche" type="text" placeholder="Ex: dentista">
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Idioma / Mercado</label>
+          <select id="lang">
+            <option value="pt">🇧🇷 Português (BR na Austrália)</option>
+            <option value="en-au">🇦🇺 Inglês (Austrália)</option>
+            <option value="en-us">🇺🇸 Inglês (EUA)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>WhatsApp do lead (opcional)</label>
+          <input id="leadPhone" type="text" placeholder="Ex: 61400000000">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Estágio do Follow-up</label>
+        <div class="seg" id="stageSeg">
+          <div class="seg-opt active" data-stage="auto">Automático<small>a IA decide</small></div>
+          <div class="seg-opt" data-stage="reabertura">Reabertura<small>tirar do silêncio</small></div>
+          <div class="seg-opt" data-stage="condicao">Condição especial<small>escassez real</small></div>
+          <div class="seg-opt" data-stage="custo">Custo da inação<small>âncora de perda</small></div>
+          <div class="seg-opt" data-stage="breakup">Breakup<small>fechamento limpo</small></div>
+        </div>
+      </div>
+
+      <div class="field" id="condField">
+        <label>Qual condição especial oferecer?</label>
+        <input id="condDetail" type="text" placeholder="Ex: 1º mês com 30% off / setup fee zerado / auditoria grátis">
+        <div class="field-hint">Tem que ser real. Condição inventada corrói confiança.</div>
+      </div>
+
+      <button class="gen-btn" id="genBtn" onclick="analyze()">✦ Analisar &amp; Gerar Follow-up</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Diagnóstico &amp; Mensagem</div>
+
+      <div class="err" id="err"></div>
+
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <div class="loading-txt" id="loadingTxt">Lendo a conversa e identificando onde travou...</div>
+      </div>
+
+      <div class="out-empty" id="empty">
+        <div class="ico">🎯</div>
+        <h3>Aguardando a conversa</h3>
+        <p>Cola as mensagens ao lado e clica em gerar.<br>O diagnóstico e o follow-up aparecem aqui.</p>
+      </div>
+
+      <div class="result" id="result">
+        <div class="diag">
+          <div class="diag-head">
+            <div class="diag-label">📋 Diagnóstico</div>
+            <div class="temp-chip" id="tempChip">—</div>
+          </div>
+          <div class="diag-rows">
+            <div class="diag-row"><div class="k">Estágio</div><div class="v stage" id="dStage">—</div></div>
+            <div class="diag-row"><div class="k">Objeção real</div><div class="v" id="dObjection">—</div></div>
+            <div class="diag-row"><div class="k">Ângulo</div><div class="v" id="dAngle">—</div></div>
+          </div>
+        </div>
+
+        <div class="variants-label">Mensagens sugeridas — escolha a que cabe</div>
+        <div id="variants"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot-note">AIONIX Follow-up Engine — Metodologia "Leads na Trave". Personalize sempre antes de enviar.</div>
+</div>
+
+<script>
+let stage = 'auto';
+
+document.querySelectorAll('#stageSeg .seg-opt').forEach(opt => {
+  opt.addEventListener('click', () => {
+    document.querySelectorAll('#stageSeg .seg-opt').forEach(o => o.classList.remove('active'));
+    opt.classList.add('active');
+    stage = opt.dataset.stage;
+    document.getElementById('condField').style.display = (stage === 'condicao' || stage === 'auto') ? 'block' : 'none';
+  });
+});
+
+const STAGE_NAMES = { reabertura:'Reabertura', condicao:'Condição especial', custo:'Custo da inação', breakup:'Breakup' };
+
+const METHODOLOGY = `METODOLOGIA AIONIX "LEADS NA TRAVE" — follow-up para leads que sumiram ou bateram na trave:
+
+GATILHOS: escassez real + custo da inação + saída fácil. Nunca desespero. Pressão inteligente.
+
+ESTÁGIOS:
+1. REABERTURA — curiosidade sem julgamento. Pergunta direta que tira o lead do silêncio ("ficou alguma dúvida ou o timing não estava certo?").
+2. CONDIÇÃO ESPECIAL — janela de tempo real + seleção ("últimas 3 vagas essa quinzena", "não é todo lead que recebe isso"). A condição precisa ser real.
+3. CUSTO DA INAÇÃO — âncora de perda concreta em dinheiro ("X clientes/semana a ticket Y = Z na mesa nesses 30 dias") + saída honrosa ("me diz e te tiro da lista").
+4. BREAKUP — fechamento limpo sem rancor. Ativa a perda de acesso. Muitas vezes converte quem ignorou as anteriores.
+
+REGRAS DE COPY:
+- Mensagens curtas, quebradas, que criam diálogo (nunca monólogo).
+- Tom humano e consultivo, NÃO templated, NÃO salesy.
+- Pattern-interruption. CTA invertido ("me diz se NÃO faz sentido" / "me tira da lista").
+- Nunca implorar. Se soar desesperado, está errado.
+- Referenciar algo específico da conversa anterior.
+- Para prospects de ego alto: dado específico sobre o negócio deles + potencial desperdiçado, não pitch direto.`;
+
+// Chama o proxy próprio (deployado no Railway). Fallback direto p/ testar no preview.
+async function callClaude(body) {
+  try {
+    const r = await fetch('/api/claude', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (r.ok) {
+      const data = await r.json();
+      if (data && data.content) return data;
+    }
+  } catch (e) { /* sem proxy aqui — cai no fallback */ }
+  const r2 = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  return await r2.json();
+}
+
+async function analyze() {
+  const convo = document.getElementById('convo').value.trim();
+  if (!convo) { showErr('Cola a conversa do WhatsApp primeiro.'); return; }
+
+  const leadName = document.getElementById('leadName').value.trim();
+  const niche = document.getElementById('niche').value.trim();
+  const lang = document.getElementById('lang').value;
+  const condDetail = document.getElementById('condDetail').value.trim();
+
+  const langMap = {
+    'pt':'Português brasileiro (lead é brasileiro morando na Austrália)',
+    'en-au':'Inglês australiano (tom local AU, sem regionalismos americanos)',
+    'en-us':'Inglês americano'
+  };
+
+  hideErr();
+  document.getElementById('empty').style.display = 'none';
+  document.getElementById('result').classList.remove('on');
+  document.getElementById('loading').classList.add('on');
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true;
+
+  const stageInstruction = stage === 'auto'
+    ? 'Você decide o melhor estágio com base no diagnóstico da conversa. Escolha entre: Reabertura, Condição especial, Custo da inação, Breakup.'
+    : `O usuário pediu especificamente o estágio: ${STAGE_NAMES[stage]}. Gere as mensagens nesse estágio.`;
+
+  const condInstruction = condDetail
+    ? `Se usar o estágio de condição especial, a condição real a oferecer é: "${condDetail}".`
+    : 'Se for usar condição especial e nenhuma foi fornecida, sugira uma genérica plausível e marque entre [colchetes] para o vendedor preencher.';
+
+  const prompt = `${METHODOLOGY}
+
+Você é um SDR sênior da AIONIX (agência de demanda para negócios locais AU/US). Analise a conversa de WhatsApp abaixo e gere um follow-up.
+
+DADOS:
+- Lead/negócio: ${leadName || 'não informado'}
+- Nicho: ${niche || 'não informado'}
+- Idioma de saída das MENSAGENS: ${langMap[lang]}
+${stageInstruction}
+${condInstruction}
+
+CONVERSA (cru, como o vendedor colou):
+"""
+${convo}
+"""
+
+Tarefa:
+1. Diagnostique: temperatura do lead (quente/morno/frio), o estágio recomendado, a OBJEÇÃO REAL por trás do silêncio (não a superficial), e o ângulo de abordagem em uma frase.
+2. Gere 2 variantes de mensagem de follow-up no estágio recomendado, prontas para enviar. Mensagens curtas, quebradas em linhas, humanas. Use o nome do lead e algo específico da conversa.
+
+O DIAGNÓSTICO deve ser sempre em português (é para o vendedor ler).
+As MENSAGENS devem estar no idioma pedido: ${langMap[lang]}.
+
+Retorne SOMENTE um JSON válido, sem markdown, sem backticks, neste formato exato:
+{"temperatura":"quente|morno|frio","estagio":"nome do estágio em português","objecao":"a objeção real em uma frase","angulo":"o ângulo em uma frase","variantes":[{"tag":"rótulo curto da abordagem","mensagem":"texto da mensagem com quebras de linha","porque":"por que essa abordagem funciona aqui, 1 frase"},{"tag":"...","mensagem":"...","porque":"..."}]}`;
+
+  try {
+    const d = await callClaude({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 1500,
+      messages: [{ role: 'user', content: prompt }]
+    });
+    if (d.error) throw new Error(d.error.message || d.error);
+    let raw = d.content.map(i => i.text || '').join('').trim();
+    raw = raw.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+    const data = JSON.parse(raw);
+    renderResult(data);
+  } catch (e) {
+    console.error(e);
+    showErr('Não consegui processar a resposta. Tenta de novo — se persistir, encurta a conversa colada.');
+  } finally {
+    document.getElementById('loading').classList.remove('on');
+    btn.disabled = false;
+  }
+}
+
+function renderResult(data) {
+  const temp = (data.temperatura || 'morno').toLowerCase();
+  const chip = document.getElementById('tempChip');
+  const tempLabels = { quente:'🔥 Quente', morno:'⚡ Morno', frio:'❄️ Frio' };
+  chip.textContent = tempLabels[temp] || '⚡ Morno';
+  chip.className = 'temp-chip temp-' + (tempLabels[temp] ? temp : 'morno');
+
+  document.getElementById('dStage').textContent = data.estagio || '—';
+  document.getElementById('dObjection').textContent = data.objecao || '—';
+  document.getElementById('dAngle').textContent = data.angulo || '—';
+
+  const phone = document.getElementById('leadPhone').value.replace(/\D/g, '');
+  const wrap = document.getElementById('variants');
+  wrap.innerHTML = '';
+  (data.variantes || []).forEach((v, i) => {
+    const el = document.createElement('div');
+    el.className = 'variant';
+    const msg = (v.mensagem || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const waUrl = phone
+      ? `https://wa.me/${phone}?text=${encodeURIComponent(v.mensagem || '')}`
+      : `https://wa.me/?text=${encodeURIComponent(v.mensagem || '')}`;
+    el.innerHTML = `
+      <div class="variant-top">
+        <div class="variant-tag">${(v.tag || ('Opção ' + (i + 1))).replace(/</g,'&lt;')}</div>
+        <div class="variant-btns">
+          <a class="mini-btn wa" href="${waUrl}" target="_blank">📱 WhatsApp</a>
+          <button class="mini-btn" onclick="copyMsg(this)">⎘ Copiar</button>
+        </div>
+      </div>
+      <div class="variant-body" data-raw="${encodeURIComponent(v.mensagem || '')}">${msg}</div>
+      ${v.porque ? `<div class="variant-why">${(v.porque).replace(/</g,'&lt;')}</div>` : ''}`;
+    wrap.appendChild(el);
+  });
+
+  document.getElementById('result').classList.add('on');
+}
+
+function copyMsg(btn) {
+  const body = btn.closest('.variant').querySelector('.variant-body');
+  const raw = decodeURIComponent(body.dataset.raw);
+  navigator.clipboard.writeText(raw).then(() => {
+    btn.textContent = '✓ Copiado!';
+    setTimeout(() => btn.textContent = '⎘ Copiar', 1600);
+  });
+}
+
+function showErr(msg) {
+  const e = document.getElementById('err');
+  e.textContent = msg;
+  e.classList.add('on');
+  document.getElementById('loading').classList.remove('on');
+  setTimeout(() => e.classList.remove('on'), 5000);
+}
+function hideErr() { document.getElementById('err').classList.remove('on'); }
+</script>
+</body>
+</html>

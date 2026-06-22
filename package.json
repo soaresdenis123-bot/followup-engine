@@ -1,0 +1,16 @@
+{
+  "name": "aionix-followup-engine",
+  "version": "1.0.0",
+  "description": "AIONIX Follow-up Engine — analisa conversas de WhatsApp e gera follow-ups na metodologia Leads na Trave.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
